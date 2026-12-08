@@ -76,15 +76,55 @@ class HRSIDDataset(Dataset):
     def __len__(self):
         return len(self.datasett)
 
+    def __getitem__(self, indeks): #self viser til datasettobjektet, indeks forteller hvilken plass i treningslisten, gjør slik at loader kan hente bilde
+        bilde_navn = self.datasett[indeks]
+        bilde_sti = Path("data/processed/images/trening") / bilde_navn
+        bilde = Image.open(bilde_sti)
+        bilde_tensor = to_tensor(bilde)
 
-
-
-
+        treningbilder_liste = []
+        valideringsbilder_liste = []
+        testbilder_liste = []
+        antall_båter = 0
+        båt_liste_markering = []
+        real_liste = []
+        iscrowd_liste = []
         
-        return 
+        for bilde_info in fasit_alle["images"]:
+            if bilde_info["file_name"] == bilde_navn:
+                bilde_id = bilde_info["id"]
+                for båt_info in fasit_alle["annotations"]:
+                    if båt_info["image_id"] == bilde_id:
+                        for bilde_navn in fasit_alle["images"]:
+                            antall_båter += 1
+                            print(f"bbox er {båt_info["bbox"]}")
+                                            x_min = båt_info["bbox"][0]
+                                            y_min = båt_info["bbox"][1]
+                                            x_max = båt_info["bbox"][0] + båt_info["bbox"][2]
+                                            y_max = båt_info["bbox"][1] + båt_info["bbox"][3]
+                                            båt_info_markering = [x_min, y_min, x_max, y_max]
+                                            båt_liste_markering.append(båt_info_markering)
+                                            areal_liste.append(båt_info["area"])
+                                            iscrowd_liste.append(båt_info["iscrowd"])
 
+        klasse_verdi_liste = torch.ones(antall_båter, dtype=torch.int64)
+        båt_liste_markering = torch.tensor(båt_liste_markering, dtype = torch.float32)
+        areal_liste = torch.tensor(areal_liste, dtype=torch.float32)
+        iscrowd_liste = torch.tensor(iscrowd_liste, dtype=torch.int64)
 
-print(f"antall treningsbilder er {len(treningbilder_liste)}")
+        target = {"image_id":bilde_id,
+                  "boxes":båt_liste_markering,
+                  "labels":klasse_verdi_liste,
+                  "area":areal_liste,
+                  "iscrowd":iscrowd_liste
+                  }
+
+        print(bilde_navn)
+        return bilde_tensor, target
+
+treningsdatasett = HRSIDDataset()
+
+"""print(f"antall treningsbilder er {len(treningbilder_liste)}")
 print(treningbilder_liste[0])
 print(f"antall båter er {antall_båter}")
 print(båt_liste_markering.shape)
@@ -99,4 +139,5 @@ print(bilde_id)
 print(target["image_id"])
 print(iscrowd_liste)
 print(f"bilde_tensor shape er {bilde_tensor.shape}")
-print(f"bilde_navn er {bilde_navn}")
+print(f"bilde_navn er {bilde_navn}")"""
+print(treningsdatasett[0])
