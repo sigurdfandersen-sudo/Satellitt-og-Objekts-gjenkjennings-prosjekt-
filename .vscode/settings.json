@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "D:/koding/Svalbard prosjekter/Satellitt-og-Objekts-gjenkjennings-prosjekt-/.venv/Scripts/python.exe",
+  "python.analysis.extraPaths": [
+    "D:/koding/Svalbard prosjekter/Satellitt-Qwen/src"
+  ],
+  "python.autoComplete.extraPaths": [
+    "D:/koding/Svalbard prosjekter/Satellitt-Qwen/src"
+  ]
+}
